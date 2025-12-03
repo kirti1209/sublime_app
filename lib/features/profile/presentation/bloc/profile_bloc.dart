@@ -148,7 +148,18 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         await _historyRepository.saveHistory(historyEntry);
       }
 
-      emit(state.copyWith(status: ProfileStatus.submitSuccess));
+      final schema = state.schema;
+      if (schema != null) {
+        final resetFields = _buildFieldValues(schema, null);
+        final resetChildValues = _buildChildValues(schema, null);
+        emit(state.copyWith(
+          status: ProfileStatus.submitSuccess,
+          fieldValues: resetFields,
+          childValues: resetChildValues,
+        ));
+      } else {
+        emit(state.copyWith(status: ProfileStatus.submitSuccess));
+      }
     } catch (_) {
       emit(state.copyWith(
         status: ProfileStatus.failure,

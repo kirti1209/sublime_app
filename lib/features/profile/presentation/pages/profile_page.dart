@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../app.dart';
@@ -253,6 +254,8 @@ class _ProfileFormBodyState extends State<_ProfileFormBody> {
     final isDropdown = field.controlName.toLowerCase() == 'dropdown' &&
         field.options.isNotEmpty;
     final isNumber = field.type.toLowerCase() == 'number';
+    final isPhone = field.fieldName == 'contactNumber' ||
+        field.fieldName == 'alternateMobileNumber';
 
     final label = field.isRequired ? '${field.label} *' : field.label;
 
@@ -294,7 +297,14 @@ class _ProfileFormBodyState extends State<_ProfileFormBody> {
         decoration: InputDecoration(
           labelText: label,
         ),
-        keyboardType: isNumber ? TextInputType.number : TextInputType.text,
+        keyboardType:
+            (isNumber || isPhone) ? TextInputType.number : TextInputType.text,
+        inputFormatters: isPhone
+            ? [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(10),
+              ]
+            : null,
         validator: (value) => validateTextField(
           field: field,
           value: value,
@@ -421,6 +431,8 @@ class _ChildEntryCard extends StatelessWidget {
           }
 
           final isNumber = field.type.toLowerCase() == 'number';
+          final isPhone = field.fieldName == 'contactNumber' ||
+              field.fieldName == 'alternateMobileNumber';
 
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -432,8 +444,15 @@ class _ChildEntryCard extends StatelessWidget {
                   TextPosition(offset: (value?.toString() ?? '').length),
                 ),
               decoration: InputDecoration(labelText: label),
-              keyboardType:
-                  isNumber ? TextInputType.number : TextInputType.text,
+              keyboardType: (isNumber || isPhone)
+                  ? TextInputType.number
+                  : TextInputType.text,
+              inputFormatters: isPhone
+                  ? [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(10),
+                    ]
+                  : null,
               validator: (text) => validateTextField(
                 field: field,
                 value: text,
